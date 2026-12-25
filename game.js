@@ -36,6 +36,7 @@
   const progressText = document.getElementById("progressText");
   const objectiveText = document.getElementById("objectiveText");
   const fullscreenBtn = document.getElementById("fullscreenBtn");
+  const zoomBtn = document.getElementById("zoomBtn");
   const rotateOverlay = document.getElementById("rotateOverlay");
   const enterLandscapeBtn = document.getElementById("enterLandscapeBtn");
   const dismissRotateBtn = document.getElementById("dismissRotateBtn");
@@ -186,6 +187,8 @@
   let vh = window.innerHeight;
 
   let rotateDismissed = false;
+  let zoomPreset = 0; // 0 = Wide (default), 1 = Ultra-Wide, 2 = Cozy Close
+  const ZOOM_LABELS = ["Wide View", "Ultra-Wide View", "Cozy Close View"];
 
   function isMobileDevice() {
     return window.matchMedia("(pointer: coarse)").matches || /android|iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -994,6 +997,14 @@
     toggleFullscreenLandscape();
   });
 
+  if (zoomBtn) {
+    zoomBtn.addEventListener("click", () => {
+      zoomPreset = (zoomPreset + 1) % 3;
+      AUDIO.playClick();
+      showToast(`🔍 Camera: ${ZOOM_LABELS[zoomPreset]}`, 1800);
+    });
+  }
+
   enterLandscapeBtn.addEventListener("click", () => {
     rotateDismissed = false;
     enterFullscreenLandscape();
@@ -1441,11 +1452,12 @@
       }
     }
 
-    // Camera smoothly frames both players (and showcases the grand radiant Shri Radha Krishna Mandir on the title screen!)
+    // Camera smoothly frames both players with a wide, scenic field of view (never showing blank edges!)
+    const minFitZoom = Math.max(vw / WORLD.WORLD_W, vh / WORLD.WORLD_H);
     if (!state.started) {
       cam.x = 1760 + Math.sin(simTime * 0.25) * 40;
       cam.y = 1235 + Math.cos(simTime * 0.2) * 18;
-      cam.zoom = Math.max(0.76, Math.min(0.98, vw / 1180));
+      cam.zoom = Math.max(minFitZoom, Math.min(0.76, vw / 1450));
     } else {
       let mx = (players[0].x + players[1].x) * 0.5;
       let my = (players[0].y + players[1].y) * 0.5;
@@ -1453,13 +1465,15 @@
         const me = players[state.onlineRole === "p2" ? 1 : 0];
         const sepNow = Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y);
         // If partner wanders far away on their phone, gently follow YOUR phone smoothly
-        if (sepNow > 300) { mx = me.x; my = me.y; }
+        if (sepNow > 360) { mx = me.x; my = me.y; }
       }
       const sep = Math.hypot(players[0].x - players[1].x, players[0].y - players[1].y);
-      const baseZoom = vw < 680 ? 0.88 : 1.06;
+      const isLandscapePhone = vh <= 540 && vw > vh;
+      const presetScale = zoomPreset === 1 ? 0.78 : (zoomPreset === 2 ? 1.28 : 1.0);
+      const baseZoom = (isLandscapePhone ? 0.58 : (vw < 680 ? 0.62 : 0.78)) * presetScale;
       const targetZoom = state.mode === "online"
-        ? baseZoom
-        : Math.max(0.76, Math.min(baseZoom, baseZoom - Math.max(0, sep - 220) * 0.00055));
+        ? Math.max(minFitZoom, baseZoom)
+        : Math.max(minFitZoom, Math.min(baseZoom, baseZoom - Math.max(0, sep - 260) * 0.00045));
       cam.zoom += (targetZoom - cam.zoom) * Math.min(1, dt * 4);
       cam.x += (mx - cam.x) * Math.min(1, dt * 5.2);
       cam.y += (my - cam.y) * Math.min(1, dt * 5.2);
