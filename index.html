@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Our Little World — For Meethudi (Malkin)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Our Little World interactive game"></canvas>
+
+    <!-- Title Overlay floating over the live animated village -->
+    <div id="titleOverlay" class="overlay visible">
+      <div class="title-card">
+        <div class="crown-badge">👑 For My Malkin • Meethudi</div>
+        <h1 class="game-title">Our Little World</h1>
+        <p class="game-subtitle">
+          Begin with Shri Radha Krishna's divine blessings, then walk together through our favorite chapters — 7th std tuition, the Nashik Traveller bus, Vijay Sir's classes, Anjali Ma'am's tuition &amp; that 12:38 AM Snapchat yes, and forever ahead.
+        </p>
+
+        <div class="name-row">
+          <label class="name-field">
+            <span>Player 1 (WASD)</span>
+            <input id="p1NameInput" type="text" maxlength="16" placeholder="Me" value="Me" />
+          </label>
+          <div class="heart-divider">♥</div>
+          <label class="name-field">
+            <span>Player 2 (Arrows)</span>
+            <input id="p2NameInput" type="text" maxlength="16" placeholder="Meethudi" value="Meethudi" />
+          </label>
+        </div>
+
+        <div class="mode-selector three-col" role="group" aria-label="Play mode">
+          <button id="modeOnlineBtn" class="mode-btn online-accent" type="button">
+            <strong>2 Phones Online</strong>
+            <small>Invite Link ♥</small>
+          </button>
+          <button id="modeSoloBtn" class="mode-btn active" type="button">
+            <strong>Hold Hands</strong>
+            <small>1 Phone / Together</small>
+          </button>
+          <button id="modeCoopBtn" class="mode-btn" type="button">
+            <strong>Same Laptop</strong>
+            <small>WASD + Arrows</small>
+          </button>
+        </div>
+
+        <div id="inviteBox" class="invite-box hidden">
+          <div id="inviteStatus" class="invite-status">Tap below to create your invite link!</div>
+          <div class="invite-actions">
+            <button id="shareInviteBtn" class="primary-btn small-btn" type="button">Share Invite 💌</button>
+            <button id="copyInviteBtn" class="secondary-btn small-btn" type="button">Copy Link</button>
+          </div>
+          <div id="joinRow" class="join-row">
+            <input id="joinCodeInput" type="text" maxlength="8" placeholder="Or enter room code" />
+            <button id="joinCodeBtn" class="secondary-btn small-btn" type="button">Join</button>
+          </div>
+        </div>
+
+        <button id="startBtn" class="primary-btn" type="button">
+          Start Our Journey <span>→</span>
+        </button>
+
+        <p class="tiny-hint">
+          Phone: tap/hold anywhere or use arrows • Laptop: <strong>WASD</strong> + <strong>Arrows</strong> • <strong>E</strong> open • <strong>H</strong> hold hands
+        </p>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="progress-pill">
+          <div class="lantern-slots" id="lanternSlots" aria-label="Memory progress"></div>
+          <span id="progressText" class="progress-text">0 / 7 Memories</span>
+        </div>
+        <div id="onlinePill" class="online-pill hidden" title="Tap to copy invite link">
+          <span class="online-dot"></span>
+          <span id="onlinePillText">Online</span>
+        </div>
+        <div id="objectivePill" class="objective-pill">
+          <span class="spark-dot"></span>
+          <span id="objectiveText">Visit the cozy 7th Std Home Tuition</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="journalBtn" class="icon-btn" title="Memory Book & Malkin Coupons (J)" aria-label="Open Journal">📖</button>
+        <button id="modeToggleBtn" class="icon-btn pill-icon" title="Switch 2P / Hold Hands Mode" aria-label="Switch Play Mode">2P</button>
+        <button id="soundBtn" class="icon-btn" title="Mute / Unmute Music (M)" aria-label="Toggle Sound">🎵</button>
+        <button id="helpBtn" class="icon-btn" title="Controls & Names" aria-label="Controls and Help">?</button>
+      </div>
+    </div>
+
+    <!-- Contextual Action & Couple Bar (Bottom Center) -->
+    <div id="bottomBar" class="bottom-bar hidden">
+      <button id="interactBtn" class="action-pill hidden" type="button">
+        <span id="interactIcon">✨</span>
+        <span id="interactLabel">Open Memory</span>
+        <kbd>E</kbd>
+      </button>
+
+      <div class="couple-actions">
+        <button id="holdHandsBtn" class="mini-pill" type="button" title="Hold Hands (H)">
+          <span>🤝</span> <span class="label">Hold Hands</span>
+        </button>
+        <button id="hugBtn" class="mini-pill" type="button" title="Hug / Heart Burst (Space)">
+          <span>💖</span> <span class="label">Hug</span>
+        </button>
+        <button id="pingBtn" class="mini-pill hidden" type="button" title="Send a cute quick message">
+          <span>💬</span> <span class="label">Ping</span>
+        </button>
+        <button id="lanternBtn" class="mini-pill hidden" type="button" title="Launch Sky Lantern (L)">
+          <span>🏮</span> <span class="label">Lantern</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Controls -->
+    <div id="touchControls" class="touch-controls hidden">
+      <div class="dpad" id="touchDpad">
+        <button class="dpad-btn up" data-dir="up" aria-label="Move Up">▲</button>
+        <button class="dpad-btn left" data-dir="left" aria-label="Move Left">◀</button>
+        <button class="dpad-btn center" id="touchSwitchPlayer" title="Switch P1 / P2 / Both">♥</button>
+        <button class="dpad-btn right" data-dir="right" aria-label="Move Right">▶</button>
+        <button class="dpad-btn down" data-dir="down" aria-label="Move Down">▼</button>
+      </div>
+      <div class="touch-right">
+        <button class="touch-act-btn" id="touchInteractBtn" aria-label="Interact">✨</button>
+      </div>
+    </div>
+
+    <!-- Toast Banner -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Floating Dialogue Bubble Bar -->
+    <div id="npcBanner" class="npc-banner hidden">
+      <div class="npc-name" id="npcName">Vijay Sir</div>
+      <div class="npc-line" id="npcLine"></div>
+    </div>
+
+    <!-- Memory Postcard Modal -->
+    <div id="memoryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="memTitle">
+      <div class="modal-card parchment-card">
+        <button class="modal-close" data-close="memoryModal" aria-label="Close">×</button>
+        <div class="postcard-frame" id="postcardVisual"></div>
+        <div class="mem-meta">
+          <span class="mem-era" id="memEra"></span>
+          <span class="mem-badge" id="memBadge"></span>
+        </div>
+        <h2 id="memTitle" class="mem-title"></h2>
+        <div id="memStory" class="mem-story"></div>
+        <div id="memDialogue" class="mem-dialogue"></div>
+        <div class="mem-footer" id="memFooter">
+          <button id="memActionBtn" class="primary-btn small-btn" type="button">Keep in Our Heart ♥</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finale Love Letter Modal -->
+    <div id="letterModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+      <div class="modal-card letter-card">
+        <button class="modal-close" data-close="letterModal" aria-label="Close">×</button>
+        <div class="letter-seal">💌</div>
+        <h2 id="letterTitle" class="letter-title"></h2>
+        <div id="letterBody" class="letter-body"></div>
+        <div id="letterSignoff" class="letter-signoff"></div>
+        <div class="letter-actions">
+          <button id="launchWishBtn" class="primary-btn small-btn" type="button">Launch a Lantern Together 🏮</button>
+          <button id="openCouponsFromLetterBtn" class="secondary-btn small-btn" type="button">Open Malkin Coupons 👑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Journal & Malkin Coupons Modal -->
+    <div id="journalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="journalHeading">
+      <div class="modal-card journal-card">
+        <button class="modal-close" data-close="journalModal" aria-label="Close">×</button>
+        <div class="journal-header">
+          <h2 id="journalHeading">Our Memory Book</h2>
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="memoriesTab" type="button">Memories</button>
+            <button class="tab-btn" data-tab="couponsTab" type="button">Malkin Coupons</button>
+          </div>
+        </div>
+        <div id="memoriesTab" class="tab-panel active"></div>
+        <div id="couponsTab" class="tab-panel"></div>
+        <div class="journal-footer">
+          <button id="resetProgressBtn" class="text-danger-btn" type="button">Reset journey</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls / Help Modal -->
+    <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpHeading">
+      <div class="modal-card help-card">
+        <button class="modal-close" data-close="helpModal" aria-label="Close">×</button>
+        <h2 id="helpHeading">How to Play Together</h2>
+        <div class="help-grid">
+          <div class="help-item"><strong>Player 1</strong><span><code>W</code> <code>A</code> <code>S</code> <code>D</code></span></div>
+          <div class="help-item"><strong>Player 2 (Meethudi)</strong><span><code>↑</code> <code>↓</code> <code>←</code> <code>→</code></span></div>
+          <div class="help-item"><strong>Open Spot / Talk</strong><span><code>E</code> or <code>Enter</code> or Tap</span></div>
+          <div class="help-item"><strong>Hold Hands</strong><span><code>H</code></span></div>
+          <div class="help-item"><strong>Hug & Heart Burst</strong><span><code>Space</code></span></div>
+          <div class="help-item"><strong>Memory Book</strong><span><code>J</code></span></div>
+          <div class="help-item"><strong>Launch Lantern (Finale)</strong><span><code>L</code></span></div>
+          <div class="help-item"><strong>Music Toggle</strong><span><code>M</code></span></div>
+        </div>
+        <div class="help-names">
+          <label class="name-field">
+            <span>P1 Name</span>
+            <input id="p1HelpInput" type="text" maxlength="16" />
+          </label>
+          <label class="name-field">
+            <span>P2 Name</span>
+            <input id="p2HelpInput" type="text" maxlength="16" />
+          </label>
+          <button id="saveNamesBtn" class="primary-btn small-btn" type="button">Save</button>
+        </div>
+        <p class="tiny-hint" style="margin-top:12px;">
+          Tip: You can customize every line, add real photos in a <code>photos/</code> folder, and edit coupons anytime inside <code>story.js</code>!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="story.js"></script>
+  <script src="audio.js"></script>
+  <script src="world.js"></script>
+  <script src="online.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
