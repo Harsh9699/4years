@@ -35,6 +35,10 @@
   const lanternSlots = document.getElementById("lanternSlots");
   const progressText = document.getElementById("progressText");
   const objectiveText = document.getElementById("objectiveText");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
+  const rotateOverlay = document.getElementById("rotateOverlay");
+  const enterLandscapeBtn = document.getElementById("enterLandscapeBtn");
+  const dismissRotateBtn = document.getElementById("dismissRotateBtn");
   const journalBtn = document.getElementById("journalBtn");
   const modeToggleBtn = document.getElementById("modeToggleBtn");
   const soundBtn = document.getElementById("soundBtn");
@@ -181,17 +185,65 @@
   let vw = window.innerWidth;
   let vh = window.innerHeight;
 
+  let rotateDismissed = false;
+
+  function isMobileDevice() {
+    return window.matchMedia("(pointer: coarse)").matches || /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+  }
+
+  function updateRotatePrompt() {
+    const isPortrait = window.innerHeight > window.innerWidth;
+    const shouldShow = isMobileDevice() && isPortrait && !rotateDismissed && !state.modalOpen;
+    rotateOverlay.classList.toggle("hidden", !shouldShow);
+  }
+
+  async function enterFullscreenLandscape() {
+    try {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        await Promise.resolve(req.call(el, { navigationUI: "hide" })).catch(() => {});
+      }
+    } catch (_) {}
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape").catch(() => {});
+      }
+    } catch (_) {}
+    setTimeout(() => {
+      resize();
+      updateRotatePrompt();
+    }, 180);
+  }
+
+  async function toggleFullscreenLandscape() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      try {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) await ex.call(document);
+      } catch (_) {}
+    } else {
+      await enterFullscreenLandscape();
+    }
+    setTimeout(resize, 180);
+  }
+
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    vw = window.innerWidth;
-    vh = window.innerHeight;
+    vw = window.visualViewport ? Math.round(window.visualViewport.width) : window.innerWidth;
+    vh = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
     canvas.width = Math.floor(vw * dpr);
     canvas.height = Math.floor(vh * dpr);
     canvas.style.width = vw + "px";
     canvas.style.height = vh + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateRotatePrompt();
   }
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", () => setTimeout(resize, 220));
+  document.addEventListener("fullscreenchange", () => setTimeout(resize, 160));
+  document.addEventListener("webkitfullscreenchange", () => setTimeout(resize, 160));
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
   resize();
 
   // Particles & ambiance
@@ -886,6 +938,7 @@
     state.started = true;
     AUDIO.unlock();
     AUDIO.playHug();
+    if (isMobileDevice()) enterFullscreenLandscape();
     if (state.unlockedMemories.length >= STORY.memories.length) AUDIO.setMode("finale");
     else if (state.starlightLit) AUDIO.setMode("starlight");
     persistSave();
@@ -934,6 +987,21 @@
     const m = AUDIO.toggleMute();
     updateHUD();
     showToast(m ? "Music muted" : "Music playing ♪");
+  });
+
+  fullscreenBtn.addEventListener("click", () => {
+    AUDIO.playClick();
+    toggleFullscreenLandscape();
+  });
+
+  enterLandscapeBtn.addEventListener("click", () => {
+    rotateDismissed = false;
+    enterFullscreenLandscape();
+  });
+
+  dismissRotateBtn.addEventListener("click", () => {
+    rotateDismissed = true;
+    rotateOverlay.classList.add("hidden");
   });
 
   journalBtn.addEventListener("click", () => {

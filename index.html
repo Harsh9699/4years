@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#181728" />
+  <link rel="manifest" href="manifest.json" />
   <title>Our Little World — For Meethudi (Malkin)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -86,10 +91,22 @@
       </div>
 
       <div class="hud-right">
+        <button id="fullscreenBtn" class="icon-btn" title="Fullscreen Landscape" aria-label="Toggle Fullscreen Landscape">⛶</button>
         <button id="journalBtn" class="icon-btn" title="Memory Book & Malkin Coupons (J)" aria-label="Open Journal">📖</button>
         <button id="modeToggleBtn" class="icon-btn pill-icon" title="Switch 2P / Hold Hands Mode" aria-label="Switch Play Mode">2P</button>
         <button id="soundBtn" class="icon-btn" title="Mute / Unmute Music (M)" aria-label="Toggle Sound">🎵</button>
         <button id="helpBtn" class="icon-btn" title="Controls & Names" aria-label="Controls and Help">?</button>
+      </div>
+    </div>
+
+    <!-- Mobile Portrait Helper (asks to rotate sideways for fullscreen landscape) -->
+    <div id="rotateOverlay" class="rotate-overlay hidden">
+      <div class="rotate-card">
+        <div class="rotate-icon">📱</div>
+        <h2>Rotate for Full-Screen Landscape</h2>
+        <p>Turn your phone sideways to see all of <strong>Our Little World</strong> in wide full-screen!</p>
+        <button id="enterLandscapeBtn" class="primary-btn small-btn" type="button">Go Full-Screen Landscape ⛶</button>
+        <button id="dismissRotateBtn" class="secondary-btn small-btn" type="button">Continue anyway</button>
       </div>
     </div>
 

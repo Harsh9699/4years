@@ -1,0 +1,10 @@
+{
+  "name": "Our Little World — For Meethudi (Malkin)",
+  "short_name": "Our Little World",
+  "description": "A cozy 2-player journey built for Meethudi (Malkin)",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#181728",
+  "theme_color": "#181728"
+}
