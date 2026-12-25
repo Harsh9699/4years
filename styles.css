@@ -1001,6 +1001,61 @@ html, body {
   }
 }
 
+.zoom-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(28, 22, 42, 0.78);
+  border: 1.5px solid rgba(244, 180, 65, 0.5);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+  pointer-events: auto;
+}
+
+.zoom-step {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 226, 173, 0.22);
+  color: #fff6e6;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zoom-step:active {
+  background: rgba(235, 109, 141, 0.9);
+}
+
+#zoomSlider {
+  width: 78px;
+  accent-color: #ffd166;
+  cursor: pointer;
+  height: 6px;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .zoom-control {
+    padding: 2px 6px;
+    gap: 3px;
+  }
+  .zoom-step {
+    width: 24px;
+    height: 24px;
+    font-size: 0.95rem;
+  }
+  #zoomSlider {
+    width: 66px;
+  }
+}
+
 /* ==================== ROTATE TO LANDSCAPE OVERLAY ==================== */
 .rotate-overlay {
   position: fixed;

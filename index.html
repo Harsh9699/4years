@@ -91,8 +91,12 @@
       </div>
 
       <div class="hud-right">
+        <div class="zoom-control" aria-label="Zoom adjuster">
+          <button id="zoomOutBtn" class="zoom-step" type="button" title="Zoom Out (Wider)">−</button>
+          <input id="zoomSlider" type="range" min="0.30" max="1.40" step="0.02" value="0.44" aria-label="Zoom level" />
+          <button id="zoomInBtn" class="zoom-step" type="button" title="Zoom In (Closer)">+</button>
+        </div>
         <button id="fullscreenBtn" class="icon-btn" title="Fullscreen Landscape" aria-label="Toggle Fullscreen Landscape">⛶</button>
-        <button id="zoomBtn" class="icon-btn" title="Switch Camera View (Wide / Wider / Close)" aria-label="Toggle Camera Zoom">🔍</button>
         <button id="journalBtn" class="icon-btn" title="Memory Book & Malkin Coupons (J)" aria-label="Open Journal">📖</button>
         <button id="modeToggleBtn" class="icon-btn pill-icon" title="Switch 2P / Hold Hands Mode" aria-label="Switch Play Mode">2P</button>
         <button id="soundBtn" class="icon-btn" title="Mute / Unmute Music (M)" aria-label="Toggle Sound">🎵</button>
